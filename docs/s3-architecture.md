@@ -9,7 +9,7 @@ generated artifacts that must be durable.
 cluster apps and Synapse adapters
   -> http://skirmshop-drive-s3.backup-hub.svc.cluster.local:9000
   -> bucket skirmshop-drive
-  -> MinIO data on PVC skirmshop-drive-mirror, subPath /mirror/s3-data
+  -> MinIO data on PVC skirmshop-drive-mirror, subPath s3-data
   -> nfs-cold on Sauvage
 ```
 
@@ -66,7 +66,7 @@ s3://skirmshop-drive/<key>
 
 ## Prefix standard
 
-Use stable prefixes so Drive exports remain browsable:
+Use stable prefixes:
 
 | Domain | Prefix |
 | --- | --- |

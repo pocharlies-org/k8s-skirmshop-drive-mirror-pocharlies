@@ -68,8 +68,8 @@ The shared `skirmshop-drive-s3-app` ClusterExternalSecret was retired on
 24-09-2026; the item and `backup-hub/skirmshop-drive-s3-app` remain only for
 `s3-bootstrap.yaml`.
 
-The MinIO data directory is stored on the same Sauvage-backed PVC under
-`/mirror/s3-data`. The bucket is no longer exported to Google Drive: the
+The MinIO data directory is the `s3-data` subPath of the Sauvage-backed PVC.
+The bucket is no longer exported to Google Drive: the
 `skirmshop-drive-s3-to-drive` CronJob (every 15 minutes to
 `skirmshop/k8s-object-store`) was removed on 2026-10-03, and what it had copied
 stays in Drive.
