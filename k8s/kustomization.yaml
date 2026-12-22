@@ -6,7 +6,6 @@ namespace: backup-hub
 resources:
   - harbor-pull-externalsecret.yaml
   - pvc.yaml
-  - configmap.yaml
   - s3-config.yaml
   - s3-minio.yaml
   - s3-lan-ingressroute.yaml
@@ -15,13 +14,8 @@ resources:
   - s3-inbox-externalsecret.yaml
   - s3-bundles-externalsecret.yaml
   - s3-bootstrap.yaml
-  - keeper.yaml
-  - cronjob.yaml
 
 configMapGenerator:
-  - name: skirmshop-drive-mirror-scripts
-    files:
-      - drive-sync.sh
   - name: skirmshop-drive-s3-policy
     files:
       - s3-policy.json

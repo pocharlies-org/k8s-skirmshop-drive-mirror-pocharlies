@@ -1,28 +1,25 @@
-# Skirmshop Drive mirror
+# Skirmshop object store
 
-Mirrors Google Drive content from `info@skirmshop.es` into Kubernetes storage
-backed by `sauvage`.
+Internal MinIO for Skirmshop, backed by `sauvage`. The repo, the app and the PVC
+keep the name `skirmshop-drive-mirror` from the Google Drive mirror that lived
+here until 2026-12-22 (INFRA-1722): Drive needs no copy on disk.
 
 The stack uses:
 
 - namespace `backup-hub`
 - StorageClass `nfs-cold` (`sauvage:/srv/nfs/k8s-cold`)
 - PVC `skirmshop-drive-mirror`
-- `rclone/rclone` CronJob
 - internal MinIO service `skirmshop-drive-s3`
 - LAN MinIO API and console routes for operators
-- existing Kubernetes Secret `backup-hub/gmail-backup-secrets`
-- a tiny keeper Deployment so Velero filesystem backups always see the PVC
 
-This intentionally avoids Longhorn/ks5 disks. `backup-hub` is already included
-in the `daily-x86-critical` Velero schedule with
-`defaultVolumesToFsBackup: true`.
+This intentionally avoids Longhorn/ks5 disks. Velero skips this PVC
+(`velero-fsb-volume-policy`, INFRA-1222).
 
 ## Deploy
 
 ```sh
 kubectl apply -k /home/dibanez/k8s/k8s-skirmshop-drive-mirror-pocharlies/k8s
-kubectl -n backup-hub get pvc,deploy,svc,job,cronjob -l app.kubernetes.io/name=skirmshop-drive-mirror
+kubectl -n backup-hub get pvc,deploy,svc,job -l app.kubernetes.io/name=skirmshop-drive-mirror
 ```
 
 ArgoCD tracks this repo from `deploy/prod`:
@@ -34,33 +31,6 @@ ArgoCD tracks this repo from `deploy/prod`:
 
 CI renders `k8s/` with Kustomize and validates the resulting manifests on every
 push and pull request.
-
-## First run
-
-```sh
-kubectl -n backup-hub create job --from=cronjob/skirmshop-drive-mirror skirmshop-drive-mirror-manual-$(date +%Y%m%d%H%M)
-kubectl -n backup-hub logs -f job/<job-name>
-```
-
-## Source scope
-
-By default the mirror reads the root of `My Drive` for the OAuth account, but
-filters the copy to:
-
-- `/Facturas/**`
-- `/skirmshop/**`
-
-That avoids copying unrelated root folders such as `Personal` or `Education`.
-To mirror a different single subfolder, set either value in
-`k8s/configmap.yaml` and adjust `RCLONE_FILTER_RULES`:
-
-- `DRIVE_SOURCE`: path inside Drive, for example `Facturas`
-- `DRIVE_ROOT_FOLDER_ID`: exact Drive folder ID, with `DRIVE_SOURCE` usually
-  left empty
-
-`RCLONE_MODE=sync` is used with `--backup-dir`, so local files removed or
-overwritten by the Drive source are moved under `/mirror/archive/` instead of
-being deleted outright.
 
 ## Internal S3
 
@@ -98,8 +68,8 @@ The shared `skirmshop-drive-s3-app` ClusterExternalSecret was retired on
 24-09-2026; the item and `backup-hub/skirmshop-drive-s3-app` remain only for
 `s3-bootstrap.yaml`.
 
-The MinIO data directory is stored on the same Sauvage-backed PVC under
-`/mirror/s3-data`. The bucket is no longer exported to Google Drive: the
+The MinIO data directory is the `s3-data` subPath of the Sauvage-backed PVC.
+The bucket is no longer exported to Google Drive: the
 `skirmshop-drive-s3-to-drive` CronJob (every 15 minutes to
 `skirmshop/k8s-object-store`) was removed on 2026-10-03, and what it had copied
 stays in Drive.
