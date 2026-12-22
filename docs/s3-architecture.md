@@ -1,7 +1,7 @@
 # Skirmshop internal S3 architecture
 
 This repo owns the shared object store used for Skirmshop documents and
-generated artifacts that must be durable and visible in Google Drive.
+generated artifacts that must be durable.
 
 ## Topology
 
