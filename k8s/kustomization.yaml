@@ -10,7 +10,6 @@ resources:
   - s3-minio.yaml
   - s3-lan-ingressroute.yaml
   - s3-consumer-externalsecrets.yaml
-  - alphalink-backup-externalsecret.yaml
   - s3-inbox-externalsecret.yaml
   - s3-bundles-externalsecret.yaml
   - s3-bootstrap.yaml
@@ -20,7 +19,6 @@ configMapGenerator:
     files:
       - s3-policy.json
       - s3-lifecycle.json
-      - alphalink-backup-policy.json
       - omnivoice-assets-policy.json
       - s3-policy-inbox.json
       - s3-policy-hideout-review-ro.json
